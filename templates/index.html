@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Budget Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <main class="container">
+
+        <header>
+            <h1>Personal Budget Manager</h1>
+            <p>Manage your money smartly!</p>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="summary">
+
+            <div class="card">
+                <h3>Monthly Budget</h3>
+                <h2>₹{{ "%.2f"|format(budget) }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Total Income</h3>
+                <h2 class="green">₹{{ "%.2f"|format(income) }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Total Expenses</h3>
+                <h2 class="red">₹{{ "%.2f"|format(expenses) }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Remaining Budget</h3>
+                <h2>₹{{ "%.2f"|format(remaining) }}</h2>
+            </div>
+
+        </section>
+
+        <section class="forms">
+
+            <form method="POST" class="card">
+                <h3>Set Monthly Budget</h3>
+
+                <input type="hidden" name="action" value="budget">
+
+                <input
+                    type="number"
+                    name="monthly_budget"
+                    placeholder="Enter your budget"
+                    min="0"
+                    step="0.01"
+                    required
+                >
+
+                <button type="submit">Save Budget</button>
+            </form>
+
+            <form method="POST" class="card">
+                <h3>Add Transaction</h3>
+
+                <input type="hidden" name="action" value="transaction">
+
+                <input
+                    type="text"
+                    name="title"
+                    placeholder="Description (e.g. Food)"
+                    required
+                >
+
+                <input
+                    type="number"
+                    name="amount"
+                    placeholder="Amount"
+                    min="0.01"
+                    step="0.01"
+                    required
+                >
+
+                <select name="kind">
+                    <option value="Expense">Expense</option>
+                    <option value="Income">Income</option>
+                </select>
+
+                <button type="submit">Add Transaction</button>
+            </form>
+
+        </section>
+
+        <section class="card">
+            <h3>Transaction History</h3>
+
+            <h4>Net Balance: ₹{{ "%.2f"|format(balance) }}</h4>
+
+            {% if transactions %}
+
+            <table>
+                <tr>
+                    <th>Description</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Action</th>
+                </tr>
+
+                {% for item in transactions %}
+                <tr>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.kind }}</td>
+                    <td>₹{{ "%.2f"|format(item.amount) }}</td>
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('delete_transaction', transaction_id=item.id) }}">
+                            <button class="delete" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </table>
+
+            {% else %}
+                <p>No transactions added yet.</p>
+            {% endif %}
+
+        </section>
+
+    </main>
+</body>
+</html>
